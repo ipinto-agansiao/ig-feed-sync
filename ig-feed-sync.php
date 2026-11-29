@@ -2,7 +2,7 @@
 /**
  * Plugin Name: IG Feed Sync
  * Description: Instagram post grid fed by n8n (Apify). n8n sends the posts to the REST API; the plugin stores them and shows them with the [igfs_feed] shortcode.
- * Version: 1.13.0
+ * Version: 1.14.0
  * Requires at least: 6.0
  * Requires PHP: 7.4
  * Text Domain: ig-feed-sync
@@ -14,7 +14,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'IGFS_VERSION', '1.13.0' );
+define( 'IGFS_VERSION', '1.14.0' );
 define( 'IGFS_CPT', 'igfs_post' );
 // Repositório público de onde os sites recebem as atualizações (releases do GitHub).
 define( 'IGFS_UPDATE_REPO', 'https://github.com/ipinto-agansiao/ig-feed-sync/' );
@@ -1124,6 +1124,19 @@ function igfs_register_assets() {
 			'strategy'  => 'defer',
 		)
 	);
+	// Swiper (MIT) vai no plugin, sem CDN: só é pedido quando o shortcode usa slider="1".
+	wp_register_style( 'igfs-swiper', plugins_url( 'assets/swiper/swiper-bundle.min.css', __FILE__ ), array(), '11.2.10' );
+	wp_register_script( 'igfs-swiper', plugins_url( 'assets/swiper/swiper-bundle.min.js', __FILE__ ), array(), '11.2.10', array( 'in_footer' => true, 'strategy' => 'defer' ) );
+	wp_register_script(
+		'igfs-slider',
+		plugins_url( 'assets/slider.js', __FILE__ ),
+		array( 'igfs-swiper' ),
+		(string) filemtime( __DIR__ . '/assets/slider.js' ),
+		array(
+			'in_footer' => true,
+			'strategy'  => 'defer',
+		)
+	);
 }
 add_action( 'wp_enqueue_scripts', 'igfs_register_assets' );
 
@@ -1212,6 +1225,7 @@ function igfs_feed_shortcode( $atts ) {
 			'account'  => '',
 			'lightbox' => null, // null = definição do plugin; lightbox="1" ou "0" sobrepõe.
 			'header'   => null, // null = definição do plugin; header="1" ou "0" sobrepõe.
+			'slider'   => '0', // slider="1": publicações numa linha com setas (Swiper); cols = quantas se veem no computador.
 		),
 		$atts,
 		'igfs_feed'
@@ -1222,6 +1236,11 @@ function igfs_feed_shortcode( $atts ) {
 	// Destaque (1.ª publicação em 2x2) e proporção das imagens: por defeito, como no layout.
 	$featured = '' === $atts['featured'] ? 'highlight' === $layout : (bool) $atts['featured'];
 	$tall     = 'tall' === $atts['featured']; // 1 coluna x 2 linhas em vez de 2x2.
+	$slider   = '1' === (string) $atts['slider'];
+	if ( $slider ) {
+		$featured = false; // O destaque não cabe numa linha de slides.
+		$tall     = false;
+	}
 	$ratio    = '' === $atts['ratio'] ? '1' : $atts['ratio'];
 	if ( ! preg_match( '#^(auto|\d+(\.\d+)?(/\d+(\.\d+)?)?)$#', $ratio ) ) {
 		$ratio = '1';
@@ -1277,6 +1296,10 @@ function igfs_feed_shortcode( $atts ) {
 	}
 
 	wp_enqueue_style( 'igfs-feed' );
+	if ( $slider ) {
+		wp_enqueue_style( 'igfs-swiper' );
+		wp_enqueue_script( 'igfs-slider' );
+	}
 	$lightbox = null === $atts['lightbox'] ? (bool) get_option( 'igfs_lightbox', 1 ) : '0' !== (string) $atts['lightbox'];
 	if ( $lightbox ) {
 		wp_enqueue_script( 'igfs-lightbox' );
@@ -1337,7 +1360,11 @@ function igfs_feed_shortcode( $atts ) {
 			<?php endif; ?>
 		</a>
 		<?php endif; ?>
-		<ul class="igfs__grid" data-no-translation>
+		<?php if ( $slider ) : ?>
+		<div class="igfs__slider">
+			<div class="swiper" data-igfs-cols="<?php echo esc_attr( $cols ); ?>">
+		<?php endif; ?>
+		<ul class="igfs__grid<?php echo $slider ? ' swiper-wrapper' : ''; ?>" data-no-translation>
 			<?php
 			while ( $query->have_posts() ) :
 				$query->the_post();
@@ -1361,7 +1388,7 @@ function igfs_feed_shortcode( $atts ) {
 					);
 				}
 				?>
-				<li class="igfs__item">
+				<li class="igfs__item<?php echo $slider ? ' swiper-slide' : ''; ?>">
 					<?php if ( 'cards' === $layout ) : ?>
 						<div class="igfs__meta">
 							<?php // Só a data: a foto e o nome já estão no cabeçalho da secção. ?>
@@ -1376,7 +1403,7 @@ function igfs_feed_shortcode( $atts ) {
 							array(
 								'alt'     => wp_trim_words( $caption, 20 ),
 								'loading' => 'lazy',
-								'sizes'   => '(max-width: 767px) 50vw, ' . round( 100 / $cols ) . 'vw',
+								'sizes'   => '(max-width: 767px) ' . ( $slider ? '100vw' : '50vw' ) . ', ' . round( 100 / $cols ) . 'vw',
 							)
 						);
 						echo isset( $icons[ $type ] ) ? $icons[ $type ] : ''; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- SVG fixo.
@@ -1385,6 +1412,13 @@ function igfs_feed_shortcode( $atts ) {
 				</li>
 			<?php endwhile; ?>
 		</ul>
+		<?php if ( $slider ) : ?>
+			</div>
+			<button type="button" class="igfs__arrow igfs__arrow--prev" aria-label="<?php echo esc_attr( igfs_translate( __( 'Previous post', 'ig-feed-sync' ) ) ); ?>"></button>
+			<button type="button" class="igfs__arrow igfs__arrow--next" aria-label="<?php echo esc_attr( igfs_translate( __( 'Next post', 'ig-feed-sync' ) ) ); ?>"></button>
+			<div class="igfs__dots"></div>
+		</div>
+		<?php endif; ?>
 		<?php if ( $lightbox ) : ?>
 			<?php // <template> e não <script>: bloqueadores de cookies (ex.: Complianz) reescrevem scripts que mencionam o Instagram e estragavam o JSON. ?>
 			<?php // data-no-translation: o tradutor (TranslatePress) estragava o JSON; as legendas já vêm traduzidas por igfs_translate(). ?>
@@ -1850,7 +1884,7 @@ function igfs_settings_page() {
 				</tr>
 			<?php endforeach; ?>
 		</table>
-		<p class="description"><?php esc_html_e( 'Options: layout="cards|highlight", num (number of posts), cols (columns), featured="1|tall|0" (1st post at 2x2, 1x2 or normal), ratio="1|4/5|auto", width="1100" (maximum width in px), title, button (button="" hides the button), account (other account), header="1|0" (header), lightbox="1|0".', 'ig-feed-sync' ); ?></p>
+		<p class="description"><?php esc_html_e( 'Options: layout="cards|highlight", num (number of posts), cols (columns), featured="1|tall|0" (1st post at 2x2, 1x2 or normal), ratio="1|4/5|auto", width="1100" (maximum width in px), title, button (button="" hides the button), account (other account), header="1|0" (header), lightbox="1|0", slider="1" (posts in one row with arrows; cols sets how many are visible on desktop, 1 on mobile).', 'ig-feed-sync' ); ?></p>
 		<p class="description"><?php esc_html_e( 'Hex colors: bg="#f5f1ec" (card background in the cards layout), btn_bg="#111111" (button background), btn_color="#ffffff" (button text). Without bg, the background is white; without btn_bg and btn_color, the colors from the settings are used.', 'ig-feed-sync' ); ?></p>
 	</div>
 	<?php

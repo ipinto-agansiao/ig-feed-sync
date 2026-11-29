@@ -174,6 +174,38 @@ Todos os atributos (os valores são exemplos):
   - No shortcode, `button="..."` muda o texto e `button=""` esconde o botão.
 - Para outros ajustes no CSS do tema, há estas variáveis em `.igfs`: `--igfs-card`, `--igfs-muted` e `--igfs-gap`.
 
+### Slider (`slider="1"`)
+
+```
+[igfs_feed layout="cards" num="9" cols="3" slider="1"]
+```
+
+- As publicações ficam numa só linha horizontal, com setas nas pontas e pontos por baixo (como no Instagram). As setas avançam uma publicação de cada vez e desaparecem no início e no fim.
+- `cols` diz quantas se veem de cada vez no computador (a partir de 768 px). No telemóvel aparece sempre 1.
+- Usa o Swiper 11.2.10, que vem dentro do plugin (`assets/swiper/`, licença MIT), sem CDN. O Swiper e o `assets/slider.js` só são carregados nas páginas com `slider="1"`.
+- Com `slider="1"`, o atributo `featured` é ignorado. A lightbox funciona como na grelha.
+
+**Mudar o aspeto no tema.** Não editar o `feed.css` do plugin, porque as atualizações substituem-no. Pôr as regras no CSS do tema:
+
+- Cores e tamanhos: mudar estas variáveis em `.igfs__slider` (valores por defeito entre parênteses):
+  - `--igfs-arrow-bg` (`rgba(255,255,255,.9)`): fundo da seta.
+  - `--igfs-arrow-color` (`#262626`): cor do chevron.
+  - `--igfs-arrow-size` (`36px`): largura e altura da seta.
+  - `--igfs-arrow-radius` (`50%`): cantos da seta; `0` deixa-a quadrada.
+  - `--igfs-dot` (`#a8a8a8`): cor dos pontos.
+  - `--igfs-dot-active` (`#0095f6`): cor do ponto ativo.
+  - `--igfs-dot-size` (`7px`): tamanho dos pontos.
+- Estrutura do HTML:
+  ```
+  .igfs__slider
+    .swiper > ul.igfs__grid.swiper-wrapper > li.igfs__item.swiper-slide
+    button.igfs__arrow.igfs__arrow--prev
+    button.igfs__arrow.igfs__arrow--next
+    .igfs__dots > .swiper-pagination-bullet (.swiper-pagination-bullet-active)
+  ```
+- Formato das setas: o chevron é desenhado no `.igfs__arrow::after` (uma borda rodada). Para usar um ícone próprio, esconder o `::after` e pôr o ícone como `background` da seta. A posição muda-se com `left` em `.igfs__arrow--prev` e `right` em `.igfs__arrow--next` (ex.: `left: -50px` põe a seta fora das imagens). A seta desligada tem a classe `.igfs__arrow--off`.
+- Formato dos pontos: as regras do plugin são muito específicas, porque têm de ganhar ao CSS do Swiper. Para mudar mais do que as variáveis permitem, usar pelo menos este seletor: `.igfs .igfs__dots .swiper-pagination-bullet.swiper-pagination-bullet { … }`. O ponto ativo leva também `.swiper-pagination-bullet-active`. O Swiper encolhe os pontos das pontas com `transform: scale()`, por isso não usar `transform` nos pontos.
+
 ## Desligar ou cortar o acesso
 
 - No n8n: pôr `active: false` na linha do cliente, no nó **Clientes**.

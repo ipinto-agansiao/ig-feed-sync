@@ -236,6 +236,114 @@
 
 }
 
+/* Slider (slider="1"): uma linha de publicações com setas e pontos como no Instagram. */
+.igfs__slider {
+	position: relative;
+	/* O tema pode mudar estas variáveis em .igfs__slider (ou .igfs). Ver README.md, secção "Slider". */
+	--igfs-dot: #a8a8a8;
+	--igfs-dot-active: #0095f6;
+	--igfs-dot-size: 7px;
+	--igfs-arrow-size: 36px;
+	--igfs-arrow-bg: rgba(255, 255, 255, 0.9);
+	--igfs-arrow-color: #262626;
+	--igfs-arrow-radius: 50%;
+}
+
+.igfs .igfs__slider .igfs__grid {
+	display: flex;
+	gap: 0;
+}
+
+/* Larguras antes do Swiper arrancar (sem salto); depois o Swiper põe-nas inline. */
+.igfs .igfs__slider .igfs__item {
+	width: calc((100% - (var(--igfs-cols) - 1) * var(--igfs-gap)) / var(--igfs-cols));
+	margin-right: var(--igfs-gap);
+	height: auto;
+}
+
+.igfs__arrow {
+	position: absolute;
+	top: 50%;
+	z-index: 2;
+	width: var(--igfs-arrow-size);
+	height: var(--igfs-arrow-size);
+	margin: calc(var(--igfs-arrow-size) / -2 - 12px) 0 0;
+	padding: 0;
+	border: 0;
+	border-radius: var(--igfs-arrow-radius);
+	background: var(--igfs-arrow-bg);
+	box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+	cursor: pointer;
+	transition: opacity 0.2s ease;
+}
+
+.igfs__arrow::after {
+	content: "";
+	position: absolute;
+	top: 50%;
+	left: 50%;
+	width: 9px;
+	height: 9px;
+	border: solid var(--igfs-arrow-color);
+	border-width: 0 2px 2px 0;
+	transform: translate(-65%, -50%) rotate(-45deg);
+}
+
+.igfs__arrow--prev {
+	left: 10px;
+}
+
+.igfs__arrow--prev::after {
+	transform: translate(-35%, -50%) rotate(135deg);
+}
+
+.igfs__arrow--next {
+	right: 10px;
+}
+
+.igfs__arrow--off {
+	opacity: 0;
+	pointer-events: none;
+}
+
+.igfs__arrow:focus-visible {
+	outline: 2px solid var(--igfs-dot-active);
+	outline-offset: 2px;
+}
+
+/* Os pontos ficam por baixo das imagens, não por cima (o Swiper põe-nos em absoluto). */
+.igfs .igfs__slider .igfs__dots.swiper-pagination-bullets-dynamic {
+	position: relative;
+	left: auto;
+	bottom: auto;
+	transform: none;
+	margin: 14px auto 0;
+}
+
+.igfs .igfs__dots .swiper-pagination-bullet.swiper-pagination-bullet {
+	width: var(--igfs-dot-size);
+	height: var(--igfs-dot-size);
+	margin: 0 3px;
+	background: var(--igfs-dot);
+	opacity: 1;
+}
+
+.igfs .igfs__dots .swiper-pagination-bullet.swiper-pagination-bullet-active {
+	background: var(--igfs-dot-active);
+}
+
+.igfs__dots.swiper-pagination-lock,
+.igfs__slider .igfs__arrow.swiper-button-lock {
+	display: none;
+}
+
+@media (max-width: 767px) {
+	.igfs .igfs__slider .igfs__item {
+		width: 100%;
+		margin-right: 10px;
+	}
+}
+
 @media (prefers-reduced-motion: reduce) {
 	.igfs__media img {
 		transition: none;
