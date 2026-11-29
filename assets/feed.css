@@ -239,6 +239,8 @@
 /* Slider (slider="1"): uma linha de publicações com setas e pontos como no Instagram. */
 .igfs__slider {
 	position: relative;
+	/* Dentro de um pai flex ou inline-block, o Swiper alargava sem fim (11 milhões de px): a largura vem do pai, não dos slides. */
+	contain: inline-size;
 	/* O tema pode mudar estas variáveis em .igfs__slider (ou .igfs). Ver README.md, secção "Slider". */
 	--igfs-dot: #a8a8a8;
 	--igfs-dot-active: #0095f6;

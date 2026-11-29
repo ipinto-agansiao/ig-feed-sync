@@ -2,7 +2,7 @@
 /**
  * Plugin Name: IG Feed Sync
  * Description: Instagram post grid fed by n8n (Apify). n8n sends the posts to the REST API; the plugin stores them and shows them with the [igfs_feed] shortcode.
- * Version: 1.14.0
+ * Version: 1.14.1
  * Requires at least: 6.0
  * Requires PHP: 7.4
  * Text Domain: ig-feed-sync
@@ -14,7 +14,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'IGFS_VERSION', '1.14.0' );
+define( 'IGFS_VERSION', '1.14.1' );
 define( 'IGFS_CPT', 'igfs_post' );
 // Repositório público de onde os sites recebem as atualizações (releases do GitHub).
 define( 'IGFS_UPDATE_REPO', 'https://github.com/ipinto-agansiao/ig-feed-sync/' );
@@ -1879,7 +1879,9 @@ function igfs_settings_page() {
 					<th scope="row"><?php echo esc_html( $name ); ?><?php echo 0 === $i ? ' (' . esc_html__( 'main', 'ig-feed-sync' ) . ')' : ''; ?></th>
 					<td>
 						<code>[igfs_feed<?php echo 0 === $i ? '' : ' account="' . esc_html( $name ) . '"'; ?> layout="cards" num="7" featured="tall"]</code><br>
-						<code>[igfs_feed<?php echo 0 === $i ? '' : ' account="' . esc_html( $name ) . '"'; ?> layout="highlight" num="9" title="@<?php echo esc_html( $name ); ?>" button="<?php esc_html_e( 'See more on Instagram', 'ig-feed-sync' ); ?>"]</code>
+						<code>[igfs_feed<?php echo 0 === $i ? '' : ' account="' . esc_html( $name ) . '"'; ?> layout="highlight" num="9" title="@<?php echo esc_html( $name ); ?>" button="<?php esc_html_e( 'See more on Instagram', 'ig-feed-sync' ); ?>"]</code><br>
+						<code>[igfs_feed<?php echo 0 === $i ? '' : ' account="' . esc_html( $name ) . '"'; ?> layout="cards" num="9" cols="3" slider="1"]</code><br>
+						<code>[igfs_feed<?php echo 0 === $i ? '' : ' account="' . esc_html( $name ) . '"'; ?> layout="highlight" num="12" cols="4" slider="1" header="0"]</code>
 					</td>
 				</tr>
 			<?php endforeach; ?>
