@@ -2,7 +2,7 @@
 /**
  * Plugin Name: IG Feed Sync
  * Description: Instagram post grid fed by n8n (Apify). n8n sends the posts to the REST API; the plugin stores them and shows them with the [igfs_feed] shortcode.
- * Version: 1.14.1
+ * Version: 1.15.0
  * Requires at least: 6.0
  * Requires PHP: 7.4
  * Text Domain: ig-feed-sync
@@ -14,7 +14,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'IGFS_VERSION', '1.14.1' );
+define( 'IGFS_VERSION', '1.15.0' );
 define( 'IGFS_CPT', 'igfs_post' );
 // Repositório público de onde os sites recebem as atualizações (releases do GitHub).
 define( 'IGFS_UPDATE_REPO', 'https://github.com/ipinto-agansiao/ig-feed-sync/' );
@@ -1124,8 +1124,8 @@ function igfs_register_assets() {
 			'strategy'  => 'defer',
 		)
 	);
-	// Swiper (MIT) vai no plugin, sem CDN: só é pedido quando o shortcode usa slider="1".
-	wp_register_style( 'igfs-swiper', plugins_url( 'assets/swiper/swiper-bundle.min.css', __FILE__ ), array(), '11.2.10' );
+	// Swiper (MIT) vai no plugin, sem CDN: só é pedido quando o shortcode usa slider="1" e o site não tem o seu.
+	// O CSS base do Swiper está no feed.css (só as regras que o slider usa).
 	wp_register_script( 'igfs-swiper', plugins_url( 'assets/swiper/swiper-bundle.min.js', __FILE__ ), array(), '11.2.10', array( 'in_footer' => true, 'strategy' => 'defer' ) );
 	wp_register_script(
 		'igfs-slider',
@@ -1297,8 +1297,16 @@ function igfs_feed_shortcode( $atts ) {
 
 	wp_enqueue_style( 'igfs-feed' );
 	if ( $slider ) {
-		wp_enqueue_style( 'igfs-swiper' );
-		wp_enqueue_script( 'igfs-slider' );
+		// Se o site já regista o Swiper (Elementor e muitos temas usam o nome 'swiper'), usa esse e não carrega outro.
+		$swiper = (string) apply_filters( 'igfs_swiper_handle', wp_script_is( 'swiper', 'registered' ) ? 'swiper' : 'igfs-swiper' );
+		if ( ! wp_script_is( $swiper, 'registered' ) ) {
+			$swiper = 'igfs-swiper';
+		}
+		$dep = wp_scripts()->query( 'igfs-slider' );
+		if ( $dep ) { // Falso se o shortcode correr antes do wp_enqueue_scripts.
+			$dep->deps = array( $swiper );
+			wp_enqueue_script( 'igfs-slider' );
+		}
 	}
 	$lightbox = null === $atts['lightbox'] ? (bool) get_option( 'igfs_lightbox', 1 ) : '0' !== (string) $atts['lightbox'];
 	if ( $lightbox ) {

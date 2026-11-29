@@ -182,7 +182,15 @@ Todos os atributos (os valores são exemplos):
 
 - As publicações ficam numa só linha horizontal, com setas nas pontas e pontos por baixo (como no Instagram). As setas avançam uma publicação de cada vez e desaparecem no início e no fim.
 - `cols` diz quantas se veem de cada vez no computador (a partir de 768 px). No telemóvel aparece sempre 1.
-- Usa o Swiper 11.2.10, que vem dentro do plugin (`assets/swiper/`, licença MIT), sem CDN. O Swiper e o `assets/slider.js` só são carregados nas páginas com `slider="1"`.
+- O Swiper e o `assets/slider.js` só são carregados nas páginas com `slider="1"`.
+- **Swiper do site:** se o site já regista um script com o nome `swiper` (Elementor e muitos temas), o plugin usa esse e não carrega o seu. Se não, usa o Swiper 11.2.10 que vem no plugin (`assets/swiper/`, licença MIT, sem CDN). Testado com as versões 5.4.5, 8.4.7, 11.2.10 e 14.4.0.
+- Se o tema registar o Swiper com outro nome, indicar esse nome com o filtro `igfs_swiper_handle` (o nome tem de estar registado, senão o plugin usa o seu):
+  ```php
+  add_filter( 'igfs_swiper_handle', fn() => 'meu-swiper' );
+  ```
+  Com `fn() => 'igfs-swiper'`, o plugin usa sempre o seu Swiper.
+- Se o tema meter o Swiper dentro do seu próprio JS, sem o registar no WordPress, o plugin não o vê e carrega o seu.
+- O CSS do Swiper não é carregado: as regras base que o slider precisa estão no `feed.css`, limitadas a `.igfs__slider`. Por isso, o CSS do Swiper do site (de qualquer versão) não muda o slider.
 - Com `slider="1"`, o atributo `featured` é ignorado. A lightbox funciona como na grelha.
 
 **Mudar o aspeto no tema.** Não editar o `feed.css` do plugin, porque as atualizações substituem-no. Pôr as regras no CSS do tema:
@@ -204,7 +212,7 @@ Todos os atributos (os valores são exemplos):
     .igfs__dots > .swiper-pagination-bullet (.swiper-pagination-bullet-active)
   ```
 - Formato das setas: o chevron é desenhado no `.igfs__arrow::after` (uma borda rodada). Para usar um ícone próprio, esconder o `::after` e pôr o ícone como `background` da seta. A posição muda-se com `left` em `.igfs__arrow--prev` e `right` em `.igfs__arrow--next` (ex.: `left: -50px` põe a seta fora das imagens). A seta desligada tem a classe `.igfs__arrow--off`.
-- Formato dos pontos: as regras do plugin são muito específicas, porque têm de ganhar ao CSS do Swiper. Para mudar mais do que as variáveis permitem, usar pelo menos este seletor: `.igfs .igfs__dots .swiper-pagination-bullet.swiper-pagination-bullet { … }`. O ponto ativo leva também `.swiper-pagination-bullet-active`. O Swiper encolhe os pontos das pontas com `transform: scale()`, por isso não usar `transform` nos pontos.
+- Formato dos pontos: as regras do plugin são muito específicas, porque têm de ganhar ao CSS do Swiper que o site possa ter. Para mudar mais do que as variáveis permitem, usar pelo menos este seletor: `.igfs .igfs__dots .swiper-pagination-bullet.swiper-pagination-bullet { … }`. O ponto ativo leva também `.swiper-pagination-bullet-active`. O Swiper encolhe os pontos das pontas com `transform: scale()`, por isso não usar `transform` nos pontos.
 
 ## Desligar ou cortar o acesso
 

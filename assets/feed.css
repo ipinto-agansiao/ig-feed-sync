@@ -251,6 +251,64 @@
 	--igfs-arrow-radius: 50%;
 }
 
+/* Base do Swiper (o CSS dele não é carregado): só o que este slider usa, limitado ao .igfs__slider. */
+.igfs__slider .swiper {
+	position: relative;
+	z-index: 1;
+	overflow: hidden;
+	touch-action: pan-y;
+}
+
+.igfs .igfs__slider .igfs__grid {
+	position: relative;
+	z-index: 1;
+	display: flex;
+	box-sizing: content-box;
+	width: 100%;
+	gap: 0;
+	transition-property: transform;
+}
+
+.igfs__slider .igfs__item {
+	position: relative;
+	flex-shrink: 0;
+	transition-property: transform;
+}
+
+.igfs__slider .swiper-pagination-bullets-dynamic {
+	overflow: hidden;
+	font-size: 0;
+	white-space: nowrap;
+}
+
+.igfs__slider .igfs__dots .swiper-pagination-bullet {
+	position: relative;
+	display: inline-block;
+	border-radius: 50%;
+	cursor: pointer;
+	transform: scale(0.33);
+	transition: 0.2s transform, 0.2s left;
+}
+
+.igfs__slider .igfs__dots .swiper-pagination-bullet-active,
+.igfs__slider .igfs__dots .swiper-pagination-bullet-active-main {
+	transform: scale(1);
+}
+
+.igfs__slider .igfs__dots .swiper-pagination-bullet-active-prev,
+.igfs__slider .igfs__dots .swiper-pagination-bullet-active-next {
+	transform: scale(0.66);
+}
+
+.igfs__slider .igfs__dots .swiper-pagination-bullet-active-prev-prev,
+.igfs__slider .igfs__dots .swiper-pagination-bullet-active-next-next {
+	transform: scale(0.33);
+}
+
+.igfs__slider .igfs__dots .swiper-pagination-bullet:only-child {
+	display: none;
+}
+
 .igfs .igfs__slider .igfs__grid {
 	display: flex;
 	gap: 0;
